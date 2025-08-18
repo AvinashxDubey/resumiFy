@@ -1,4 +1,4 @@
-import resumeHomeImg from "../assets/home-resume.png"
+import resumeHomeImg from '/assets/home-resume.png'
 import { useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 
