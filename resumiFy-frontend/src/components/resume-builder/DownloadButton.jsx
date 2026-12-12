@@ -1,20 +1,48 @@
-const DownloadButton = () => {
-  // PDF via react-to-print (pixel perfect)
-  const handlePrint = () => {
-    window.print();
+import { useState } from 'react';
+import { ChevronDown, Download, FileText, LoaderCircle } from 'lucide-react';
+import Disclosure from '../Disclosure';
+import { downloadResume } from './downloadResume';
+
+export default function DownloadButton({ resume, onError }) {
+  const [preparing, setPreparing] = useState(null);
+
+  async function download(format) {
+    if (preparing) return;
+    setPreparing(format);
+    onError('');
+    try {
+      await downloadResume(resume, format);
+    } catch {
+      onError('We couldn’t prepare the download. Please try again.');
+    } finally {
+      setPreparing(null);
+    }
   }
 
-
   return (
-    <div className="flex flex-wrap gap-4 my-4">
-      <button
-        onClick={handlePrint}
-        className="rounded px-4 py-2 bg-gray-700 text-white hover:bg-gray-800"
+    <>
+      <Disclosure
+        className="resume-download"
+        label="Download resume"
+        trigger={
+          <span className="button solid download-button">
+            {preparing ? <LoaderCircle className="saving-spinner" aria-hidden="true" /> : <Download aria-hidden="true" />}
+            {preparing ? 'Preparing…' : 'Download'} <ChevronDown aria-hidden="true" />
+          </span>
+        }
       >
-        Download as PDF
-      </button>
-    </div>
+        {(close) => (
+          <>
+            <button type="button" disabled={Boolean(preparing)} onClick={() => { close(true); download('pdf'); }}>
+              <FileText aria-hidden="true" /> Download PDF
+            </button>
+            <button type="button" disabled={Boolean(preparing)} onClick={() => { close(true); download('docx'); }}>
+              <FileText aria-hidden="true" /> Download Word (.docx)
+            </button>
+          </>
+        )}
+      </Disclosure>
+      <span className="sr-only" role="status">{preparing ? 'Preparing ' + (preparing === 'pdf' ? 'PDF' : 'Word') + ' download' : ''}</span>
+    </>
   );
-};
-
-export default DownloadButton;
+}

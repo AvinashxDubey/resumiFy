@@ -5,6 +5,85 @@ Tired of writing resumes in Word and forgetting to save them?
 
 resumiFy is a modern, full-stack web app that helps you build clean, professional resumes — with none of the Word doc headaches. Create, edit, live-preview, and download your resumes like a boss. Also, yes, it has dark mode.
 
+## Setup for local development
+
+Install Node.js 22 with npm and MongoDB Community Server. The commands below use Windows PowerShell, starting from the repository root.
+
+### Install dependencies
+
+```powershell
+npm.cmd ci --prefix .\resumiFy-backend
+npm.cmd ci --prefix .\resumiFy-frontend
+```
+
+### Configure environment files
+
+Create or update `resumiFy-backend/.env`.
+
+```dotenv
+PORT=5000
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+MONGO_URI=mongodb://127.0.0.1:27028/resumify
+JWT_SECRET=replace-with-your-generated-secret
+```
+
+Generate the value for `JWT_SECRET` with this command and paste its output into the file.
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Create or update `resumiFy-frontend/.env`.
+
+```dotenv
+VITE_API_URL=http://localhost:5000/api
+```
+
+### Start the project
+
+Open three terminals from the repository root.
+
+**Terminal 1 — MongoDB**
+
+```powershell
+$mongoDataDir = Join-Path $env:LOCALAPPDATA 'resumiFy\mongodb'
+New-Item -ItemType Directory -Path $mongoDataDir -Force | Out-Null
+mongod --dbpath $mongoDataDir --bind_ip 127.0.0.1 --port 27028
+```
+
+If `mongod` is unavailable on PATH, use the full path to your installed `mongod.exe`. To load existing accounts and resumes, use their existing database folder for `--dbpath`.
+
+**Terminal 2 — Backend**
+
+```powershell
+cd resumiFy-backend
+npm.cmd start
+```
+
+Wait for the MongoDB connection message. Check [the backend health page](http://localhost:5000/) for `Backend is running`.
+
+**Terminal 3 — Frontend**
+
+```powershell
+cd resumiFy-frontend
+npm.cmd run dev -- --port 5173 --strictPort
+```
+
+Open [the local app](http://localhost:5173/) or [the demo editor](http://localhost:5173/demo). Create an account and sign in to access the builder, examples, and saved resumes. The landing page can run with the frontend alone.
+
+Restart the relevant server after editing its `.env` file. Press `Ctrl+C` in each terminal to stop its process.
+
+### Check frontend changes
+
+Run these commands from `resumiFy-frontend`.
+
+```powershell
+npm.cmd run lint
+npm.cmd run build
+```
+
+The frontend build is written to `resumiFy-frontend/dist`. On macOS or Linux, use `npm` in place of `npm.cmd` and start MongoDB using your platform's installation.
+
 ## 📚 Features
 
 - 🔐 **Authentication** – Sign up and log in securely.

@@ -1,47 +1,35 @@
-import React, { useState } from 'react';
-import Button from '../Button';
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import Disclosure from '../Disclosure';
+import ResumePreview from './ResumePreview';
 
-function ResumeCard({ resume, onEdit, onDelete, onRename }) {
-  const [isRenaming, setIsRenaming] = useState(false);
-  const [newTitle, setNewTitle] = useState(resume.title);
+const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
-  const handleRename = () => {
-    if (newTitle.trim() !== '') {
-      onRename(resume._id, newTitle.trim());
-      setIsRenaming(false);
-    }
-  };
+export default function ResumeCard({ resume, index, onAction }) {
+  const resumeLink = '/resume-builder/' + resume._id;
+  const title = resume.title?.trim() || 'Untitled resume';
+  const date = resume.updatedAt && new Date(resume.updatedAt);
+  const dateLabel = date && !Number.isNaN(date.getTime()) ? dateFormat.format(date) : null;
 
   return (
-    <div className="border rounded-lg shadow p-4 bg-white dark:bg-gray-800">
-      {isRenaming ? (
-        <div className="mb-2">
-          <input
-            className="w-full px-2 py-1 rounded border"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-          />
-          <div className="flex gap-2 mt-2">
-            <Button text="Save" onClick={handleRename} />
-            <Button text="Cancel" onClick={() => setIsRenaming(false)} />
-          </div>
+    <article className="resume-card">
+      <Link className={'card-art ' + (index % 2 === 0 ? 'clay' : 'sage')} to={resumeLink} aria-label={'Open ' + title}>
+        <div className="card-document"><ResumePreview resume={resume} decorative /></div>
+      </Link>
+      <div className="card-info">
+        <div className="card-title">
+          <Link to={resumeLink}>{title}</Link>
+          {dateLabel && <p>Edited {dateLabel}</p>}
         </div>
-      ) : (
-        <>
-          <h2 className="text-xl font-semibold mb-2">{resume.title}</h2>
-          <p className="text-sm text-gray-500 mb-4">Last updated: {new Date(resume.updatedAt).toLocaleString('en-IN')}</p>
-        </>
-      )}
-
-      {!isRenaming && (
-        <div className="flex gap-2">
-          <Button text="Edit" onClick={onEdit} />
-          <Button text="Rename" onClick={() => setIsRenaming(true)} />
-          <Button text="Delete" onClick={() => onDelete(resume._id)} />
-        </div>
-      )}
-    </div>
+        <Disclosure className="card-menu" label={'Options for ' + title} trigger={<Ellipsis />}>
+          {(close) => (
+            <>
+              <button type="button" onClick={() => { close(true); onAction('rename', resume); }}><Pencil /> Rename</button>
+              <button type="button" className="danger-text" onClick={() => { close(true); onAction('delete', resume); }}><Trash2 /> Delete</button>
+            </>
+          )}
+        </Disclosure>
+      </div>
+    </article>
   );
 }
-
-export default ResumeCard;

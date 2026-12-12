@@ -1,33 +1,31 @@
-const ResumeSidebar = ({ currentSection, setCurrentSection }) => {
-  const sections = [
-    { id: 'contact', label: 'Contact Info' },
-    { id: 'summary', label: 'Professional Summary' },
-    { id: 'education', label: 'Education' },
-    { id: 'internships', label: 'Internships' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'achievements', label: 'Achievements' },
-  ];
+import { useEffect, useRef } from 'react';
+
+export default function ResumeSidebar({ sections, selected, onSelect }) {
+  const nav = useRef(null);
+
+  useEffect(() => {
+    const list = nav.current;
+    if (list.scrollWidth > list.clientWidth) {
+      list.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [selected]);
 
   return (
-    <aside className="sticky top-20 bg-gray-100 dark:bg-gray-800 p-4 rounded-lg h-fit w-60">
-      <nav className="space-y-3 text-sm font-medium">
-        {sections.map(({ id, label }) => (
+    <aside className="section-sidebar">
+      <h2>Resume sections</h2>
+      <nav className="section-nav" ref={nav} aria-label="Resume sections">
+        {sections.map((section) => (
           <button
-            key={id}
-            onClick={() => setCurrentSection(id)}
-            className={`block w-full text-left px-2 py-1 rounded hover:text-yellow-500 ${
-              currentSection === id
-                ? 'bg-yellow-100 dark:bg-yellow-700 text-yellow-700 dark:text-white font-semibold'
-                : 'text-gray-700 dark:text-gray-300'
-            }`}
+            key={section.id}
+            type="button"
+            className={section.id === selected ? 'section active' : 'section'}
+            aria-current={section.id === selected ? 'step' : undefined}
+            onClick={() => onSelect(section.id)}
           >
-            {label}
+            <section.icon /><span>{section.label}</span>
           </button>
         ))}
       </nav>
     </aside>
   );
-};
-
-export default ResumeSidebar;
+}

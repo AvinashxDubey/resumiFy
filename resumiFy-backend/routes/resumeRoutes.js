@@ -38,7 +38,7 @@ router.get('/resume/:id', authenticateUser, async (req, res) => {
 // Update a resume by ID
 router.put('/resume/:id', authenticateUser, async (req, res) => {
   try {
-    const updated = await Resume.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updated = await Resume.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ message: 'Resume not found' });
     res.status(200).json({ message: 'Resume updated', resume: updated });
   } catch (err) {

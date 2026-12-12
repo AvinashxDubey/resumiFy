@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const resumeSchema = new mongoose.Schema({
   title: String,
+  layout: { type: String, enum: ['classic', 'modern', 'compact'], default: 'classic' },
   contactInfo: {
     name: String,
     email: String,

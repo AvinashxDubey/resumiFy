@@ -1,146 +1,58 @@
-const ResumePreview = (props) => {
-  const {
-    contactInfo = {},
-    summary,
-    educationList,
-    internships,
-    projects,
-    skills,
-    achievements
-  } = props;
+import { buildResumeDocument } from './resumeDocument';
+import { letterWidth } from './resumeLayouts';
 
-  // Destructure contactInfo fields
-  const { name, email, phone, linkedin, github } = contactInfo;
+function DocumentBlock({ block, decorative }) {
+  switch (block.type) {
+    case 'entry':
+      return (
+        <div className="document-item">
+          {(block.title || block.date) && (
+            <div className="document-subtitle">
+              <span>{block.title}</span>{block.date && <small>{block.date}</small>}
+            </div>
+          )}
+          {block.subtitle && <p>{block.subtitle}</p>}
+          {block.blocks.map((item, index) => <DocumentBlock key={index} block={item} decorative={decorative} />)}
+        </div>
+      );
+    case 'bullets':
+      return <ul>{block.items.map((item, index) => <li key={index}>{item}</li>)}</ul>;
+    case 'link':
+      return decorative ? null : <p><a className="document-link" href={block.url} target="_blank" rel="noreferrer">{block.text}</a></p>;
+    default:
+      return <p className="document-description">{block.text}</p>;
+  }
+}
+
+export default function ResumePreview({ resume, decorative = false }) {
+  const { name, contact, layout, layoutId, sections } = buildResumeDocument(resume);
+  const width = letterWidth - 2 * layout.marginX;
+  const scale = (points) => (100 * points / width) + 'cqw';
+  const style = {
+    '--document-accent': layout.accent,
+    '--document-title-color': layout.titleColor,
+    '--document-rule-color': layout.ruleColor,
+    '--document-inset-x': (100 * layout.marginX / letterWidth) + '%',
+    '--document-inset-y': (100 * layout.marginY / letterWidth) + '%',
+    '--document-name-size': scale(layout.nameSize),
+    '--document-body-size': scale(layout.bodySize),
+    '--document-label-size': scale(layout.sectionSize),
+    '--document-section-gap': scale(layout.sectionGap),
+    '--document-entry-gap': scale(layout.entryGap),
+  };
 
   return (
-    <div className="resume-preview min-h-screen bg-gray-100 flex justify-center py-10 px-4">
-      <div className="bg-white text-black shadow-lg rounded-lg p-8 w-full max-w-3xl">
-        {/* Contact Section */}
-        <section id="Contacts">
-          <h1 className="text-3xl font-bold mb-2">{name || "Your Name"}</h1>
-          <p className="text-sm text-gray-700 mb-4">
-            {email || "your.email@example.com"} | {phone || "123-456-7890"} |{" "}
-            {linkedin || "linkedin.com/in/yourprofile"} | {github || "github.com/yourhandle"}
-          </p>
+    <article className="resume-document" data-layout={layoutId} style={style} aria-hidden={decorative || undefined}>
+      <header className="document-header">
+        <h2>{name}</h2>
+        {contact && <p className="document-contact">{contact}</p>}
+      </header>
+      {sections.map(({ title, blocks }) => (
+        <section className="document-section" key={title}>
+          <h3>{title}</h3>
+          {blocks.map((block, index) => <DocumentBlock key={index} block={block} decorative={decorative} />)}
         </section>
-
-        <hr className="border-gray-400 mb-4" />
-
-        {/* Summary */}
-        <section id="ProfessionalSummary">
-          <h2 className="text-xl font-semibold mb-2">Professional Summary</h2>
-          <p className="mb-4 whitespace-pre-wrap">{summary || "No summary provided."}</p>
-          <hr className="border-gray-400 mb-4" />
-        </section>
-
-        {/* Education */}
-        <section id="Education">
-          <h2 className="text-xl font-semibold mb-2">Education</h2>
-          {educationList?.length > 0 ? (
-            <ul className="list-disc pl-5 space-y-2 mb-4">
-              {educationList.map((edu, idx) => (
-                <li key={idx}>
-                  <p className="font-medium">{edu.institute}</p>
-                  <p className="text-sm">
-                    {edu.degree} {edu.score && `- CGPA: ${edu.score}`}<br />
-                    {edu.duration} – {edu.location}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm mb-4">No education details provided.</p>
-          )}
-          <hr className="border-gray-400 mb-4" />
-        </section>
-
-        {/* Internships */}
-        <section id="Internships">
-          <h2 className="text-xl font-semibold mb-2">Internships</h2>
-          {internships?.length > 0 ? (
-            <ul className="list-disc pl-5 space-y-2 mb-4">
-              {internships.map((intern, idx) => (
-                <li key={idx}>
-                  <p className="font-medium">{intern.company}</p>
-                  <p className="text-sm">
-                    {intern.role} ({intern.duration})<br />
-                    <span className="text-gray-700 whitespace-pre-wrap">{intern.description}</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm mb-4">No internships listed.</p>
-          )}
-          <hr className="border-gray-400 mb-4" />
-        </section>
-
-        {/* Projects */}
-        <section id="Projects">
-          <h2 className="text-xl font-semibold mb-2">Projects</h2>
-          {projects?.length > 0 ? (
-            <ul className="list-disc pl-5 space-y-2 mb-4">
-              {projects.map((proj, idx) => (
-                <li key={idx}>
-                  <p className="font-medium">{proj.title}</p>
-                  <p className="text-sm text-gray-700">
-                    {proj.description}
-                    {proj.link && (
-                      <>
-                        <br />
-                        <a
-                          href={proj.link}
-                          className="text-blue-500 underline"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live Link
-                        </a>
-                      </>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm mb-4">No projects added yet.</p>
-          )}
-          <hr className="border-gray-400 mb-4" />
-        </section>
-
-        {/* Skills */}
-        <section id="Skills">
-          <h2 className="text-xl font-semibold mb-2">Skills</h2>
-          {skills?.length > 0 ? (
-            <ul className="flex flex-wrap gap-2 mb-4">
-              {skills.map((skill, idx) => (
-                <li key={idx} className="bg-gray-200 px-3 py-1 rounded-full text-sm">
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm mb-4">No skills provided.</p>
-          )}
-          <hr className="border-gray-400 mb-4" />
-        </section>
-
-        {/* Achievements */}
-        <section id="Achievements">
-          <h2 className="text-xl font-semibold mb-2">Achievements</h2>
-          {achievements?.length > 0 ? (
-            <ul className="list-disc pl-5 mb-4">
-              {achievements.map((achievement, idx) => (
-                <li key={idx} className="text-gray-700">{achievement}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm">No achievements listed.</p>
-          )}
-        </section>
-      </div>
-    </div>
+      ))}
+    </article>
   );
-};
-
-export default ResumePreview;
+}

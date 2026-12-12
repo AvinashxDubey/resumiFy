@@ -1,87 +1,35 @@
-import {  useEffect, useState } from 'react';
-import Button from '../components/Button';
+import { useState } from 'react';
+import FormField from '../components/FormField';
 import { submitContactMessage } from '../api/api';
-import { useNavigate } from 'react-router-dom';
 
-const ContactUs = () => {
-  const [submitted, setSubmitted] = useState(false);
+export default function ContactUs({ user }) {
+  const [status, setStatus] = useState('idle');
 
-  const navigate = useNavigate();
-
-  useEffect(()=> {
-    if(!localStorage.getItem('token')){
-      navigate('/');
-    }
-  }, [navigate])
-  
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-
-    const contactData = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      message: formData.get('message'),
-    };
-
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setStatus('submitting');
     try {
-      await submitContactMessage(contactData);
-      setSubmitted(true);
-      e.target.reset();
-      setTimeout(() => setSubmitted(false), 3000);
-    } catch (err) {
-      console.error('Error submitting message:', err);
+      await submitContactMessage(Object.fromEntries(new FormData(form)));
+      form.reset();
+      setStatus('success');
+    } catch {
+      setStatus('error');
     }
-  };
+  }
 
   return (
-    <div className="min-h-screen px-6 py-12 flex flex-col items-center text-center">
-      <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 text-gray-800">Contact Us</h1>
-      <p className="text-lg text-gray-600 mb-10 max-w-xl">
-        Have questions, feedback, or need support? We'd love to hear from you!
-      </p>
-
-      <form className="w-full max-w-lg space-y-6 text-left" onSubmit={handleSubmit}>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Name</label>
-          <input
-            type="text"
-            name="name"
-            required
-            placeholder="John Doe"
-            className="mt-1 w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring focus:border-blue-400"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Email</label>
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="john@example.com"
-            className="mt-1 w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring focus:border-blue-400"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Message</label>
-          <textarea
-            rows="4"
-            name="message"
-            required
-            placeholder="How can we help you?"
-            className="mt-1 w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring focus:border-blue-400"
-          ></textarea>
-        </div>
-
-        <Button className="mx-32 bg-amber-300 hover:bg-amber-400 w-1/2 flex flex-col justify-center items-center" text="Submit" />
+    <main className="content-page">
+      <h1>Help &amp; feedback</h1>
+      <p>Send us a question or tell us about your experience using resumiFy.</p>
+      <form className="surface-form" onSubmit={handleSubmit}>
+        <FormField label="Full name" name="name" defaultValue={user.name} autoComplete="name" required />
+        <FormField label="Email address" name="email" defaultValue={user.email} type="email" autoComplete="email" required />
+        <FormField label="Message" name="message" rows={5} multiline required />
+        {status === 'success' && <p className="success-message" role="status">Your message was sent.</p>}
+        {status === 'error' && <p className="error-message" role="alert">We couldn’t send your message. Please try again.</p>}
+        <button className="button solid" type="submit" disabled={status === 'submitting'}>{status === 'submitting' ? 'Sending…' : 'Send message'}</button>
       </form>
-      {submitted && (
-        <div className="bg-gray-500 text-green-300 text-sm mt-4 rounded-xl p-4 w-fit"> Message submitted successfully!</div>
-      )}
-    </div>
+    </main>
   );
-};
-
-export default ContactUs;
+}

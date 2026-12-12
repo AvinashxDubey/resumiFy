@@ -1,26 +1,11 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-const About = () => {
-  
-  const navigate = useNavigate();
+import { Link } from 'react-router-dom';
 
-  useEffect(()=> {
-    if(!localStorage.getItem('token')){
-      navigate('/');
-    }
-  }, [navigate])
-
+export default function About() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-6 text-gray-800">Resume Builder</h1>
-      <p className="p-4 text-lg">
-        Welcome to the Resume Builder! This tool is designed to help you create a professional resume quickly and easily.
-        You can customize your resume with various templates, add your personal information, work experience, education,
-        skills, and more. Once you're satisfied with your resume, you can download it in PDF format.
-      </p>
-
-    </div>
-  )
+    <main className="content-page">
+      <h1>About resumiFy</h1>
+      <p>Put your education, internships, projects, and skills into a professional resume. Preview your edits, choose a layout, save different versions, and export a PDF or editable Word file for each application.</p>
+      <Link className="button solid" to="/demo">Try the demo</Link>
+    </main>
+  );
 }
-
-export default About;
