@@ -41,12 +41,10 @@ export default function ProductsMenu({ builderPath }) {
       className="products-menu"
       ref={menu}
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') setMode((previous) => previous === 'closed' ? 'hover' : previous);
+        if (event.pointerType === 'mouse') setMode('hover');
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === 'mouse' && !menu.current.contains(document.activeElement)) {
-          setMode((previous) => previous === 'hover' ? 'closed' : previous);
-        }
+        if (event.pointerType === 'mouse') setMode('closed');
       }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setMode('closed');
@@ -59,7 +57,10 @@ export default function ProductsMenu({ builderPath }) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={(event) => {
-          setMode((previous) => previous === 'closed' || (previous === 'hover' && event.detail > 0) ? 'locked' : 'closed');
+          setMode((previous) => {
+            if (previous === 'hover' && event.detail > 0) return 'hover';
+            return previous === 'closed' ? 'locked' : 'closed';
+          });
         }}
         onKeyDown={(event) => {
           if (event.key !== 'ArrowDown') return;

@@ -205,9 +205,9 @@
   font-weight: 700;
 }
 
-@media (max-width: 1040px) {
+@media (max-width: 960px) {
   .landing #how, .landing #examples, .landing #faqs {
-    scroll-margin-top: 111px;
+    scroll-margin-top: 82px;
   }
 }
 

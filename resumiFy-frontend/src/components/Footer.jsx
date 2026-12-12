@@ -27,7 +27,7 @@ export default function Footer() {
         </div>
         <nav className="footer-links" aria-label="Footer">
           {footerGroups.map(({ heading, links }) => (
-            <div className="footer-group" key={heading}>
+            <div clAND assName="footer-group" key={heading}>
               <h2>{heading}</h2>
               <ul>{links.map(({ to, label }) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
             </div>

@@ -78,8 +78,6 @@ h1, h2, h3, p {
 .brand-mark {
   width: 33px;
   height: 33px;
-  border-radius: 9px;
-  background: linear-gradient(#fff, #fff) 9px 9px/15px 2px no-repeat, linear-gradient(#fff, #fff) 9px 15px/15px 2px no-repeat, linear-gradient(#fff, #fff) 9px 21px/10px 2px no-repeat, var(--rust);
   display: block;
   flex: none;
 }
@@ -160,29 +158,9 @@ h1, h2, h3, p {
   flex: none;
 }
 
-.marketing-header {
-  height: 77px;
-  border-bottom: 1px solid var(--line);
-}
-
-.marketing-nav, .marketing-wrap {
+.marketing-wrap {
   max-width: 1240px;
   margin: auto;
-}
-
-.marketing-nav {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding-inline: 10px;
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-self: end;
 }
 
 .small {
@@ -1040,7 +1018,7 @@ h1, h2, h3, p {
 }
 
 @media(max-width:1320px) {
-  .marketing-nav, .marketing-wrap {
+  .marketing-wrap {
     margin-inline: 44px;
   }
 }
@@ -1084,7 +1062,7 @@ h1, h2, h3, p {
 }
 
 @media(max-width:810px) {
-  .marketing-nav, .marketing-wrap {
+  .marketing-wrap {
     margin-inline: 24px;
     padding-inline: 0;
   }
@@ -1260,22 +1238,8 @@ h1, h2, h3, p {
 }
 
 @media(max-width:540px) {
-  .marketing-nav, .marketing-wrap {
+  .marketing-wrap {
     margin-inline: 18px;
-  }
-  .marketing-header {
-    height: 66px;
-  }
-  .marketing-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .nav-how {
-    display: none;
-  }
-  .nav-actions {
-    gap: 1px;
   }
   .hero {
     gap: 24px;
