@@ -84,6 +84,12 @@ npm.cmd run build
 
 The frontend build is written to `resumiFy-frontend/dist`. On macOS or Linux, use `npm` in place of `npm.cmd` and start MongoDB using your platform's installation.
 
+### Deploy the frontend to Vercel
+
+Set the Vercel project's **Root Directory** to `resumiFy-frontend`, use the **Vite** framework preset, and keep the build command as `npm run build` with output directory `dist`. Set `VITE_API_URL` to your deployed backend URL, including its `/api` suffix.
+
+The frontend's `vercel.json` rewrites requests to `index.html` so React Router can resolve direct visits and refreshes on paths such as `/login`, `/dashboard`, and `/resume-builder/:id`. Existing static files are served normally. Redeploy the frontend after changing this configuration.
+
 ## 📚 Features
 
 - 🔐 **Authentication** – Sign up and log in securely.
