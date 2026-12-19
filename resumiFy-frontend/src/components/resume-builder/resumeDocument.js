@@ -38,7 +38,7 @@ function entry(title, subtitle, date, blocks) {
 
 export function buildResumeDocument(value) {
   const resume = normalizeResume(value);
-  const { contactInfo, summary, internships, projects, educationList, skills, achievements } = resumeContent(resume);
+  const { contactInfo, summary, internships, projects, educationList, skillGroups, achievements } = resumeContent(resume);
   const sections = [
     { title: 'Professional summary', blocks: description(summary) },
     { title: 'Internships', blocks: internships.map((item) => (
@@ -51,7 +51,7 @@ export function buildResumeDocument(value) {
       entry(item.degree, joined([item.institute, item.location]), item.duration,
         clean(item.score) ? [{ type: 'text', text: 'Score ' + clean(item.score) }] : [])
     )) },
-    { title: 'Skills', blocks: skills.length ? [{ type: 'text', text: joined(skills) }] : [] },
+    { title: 'Skills', blocks: skillGroups.map((group) => ({ type: 'text', text: [clean(group.name), group.skills.map(clean).filter(Boolean).join(', ')].filter(Boolean).join(': ') })) },
     { title: 'Achievements', blocks: achievements.length ? [{ type: 'bullets', items: achievements.map(clean) }] : [] },
   ];
 

@@ -239,24 +239,6 @@
   margin-bottom: 24px;
 }
 
-.example-arrows {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
-
-.example-arrows .icon-button {
-  width: 44px;
-  height: 44px;
-  border-color: var(--line);
-  background: var(--white);
-}
-
-.example-arrows .icon-button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 .example-frame {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -562,15 +544,6 @@
   .examples-heading {
     align-items: start;
     gap: 10px;
-  }
-
-  .example-arrows {
-    gap: 5px;
-  }
-
-  .example-arrows .icon-button {
-    width: 40px;
-    height: 40px;
   }
 
   .landing-cta {

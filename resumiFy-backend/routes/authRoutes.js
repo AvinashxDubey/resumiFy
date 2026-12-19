@@ -3,10 +3,15 @@ const router = express.Router();
 const User = require('../models/User');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { validateAuth } = require('../validation/input');
 
 // @route POST /api/signup
 router.post('/signup', async (req, res) => {
-  const { name, email, password } = req.body;
+  const errors = validateAuth(req.body, true);
+  if (Object.keys(errors).length) return res.status(400).json({ message: 'Check your account details.', errors });
+  const { password } = req.body;
+  const name = req.body.name.trim();
+  const email = req.body.email.trim().toLowerCase();
 
   try {
     // Check if user already exists
@@ -22,13 +27,17 @@ router.post('/signup', async (req, res) => {
 
     res.status(201).json({ message: 'User created successfully' });
   } catch (err) {
+    if (err.code === 11000) return res.status(400).json({ message: 'Email already registered', errors: { email: 'Email already registered.' } });
     res.status(500).json({ message: 'Server error' });
   }
 });
 
 // @route POST /api/login
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
+  const errors = validateAuth(req.body);
+  if (Object.keys(errors).length) return res.status(400).json({ message: 'Check your sign-in details.', errors });
+  const { password } = req.body;
+  const email = req.body.email.trim().toLowerCase();
 
   try {
     const user = await User.findOne({ email });

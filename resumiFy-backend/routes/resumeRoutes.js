@@ -2,11 +2,20 @@ const express = require('express');
 const router = express.Router();
 const Resume = require('../models/Resume');
 const authenticateUser = require('../middleware/authenticateUser');
+const { validateResume } = require('../validation/input');
+
+function resumePayload(body) {
+  if (body.skillGroups === undefined) return body;
+  const skillGroups = body.skillGroups.map((group) => ({ name: group.name.trim(), skills: group.skills.map((skill) => skill.trim()) }));
+  return { ...body, skillGroups };
+}
 
 // Create a new resume
 router.post('/resumes', authenticateUser, async (req, res) => {
+  const errors = validateResume(req.body, true);
+  if (Object.keys(errors).length) return res.status(400).json({ message: 'Correct the highlighted resume fields.', errors });
   try {
-    const resume = new Resume(req.body); // create new Resume from request
+    const resume = new Resume(resumePayload(req.body)); // create new Resume from request
     await resume.save(); // save to MongoDB
     res.status(201).json({ message: 'Resume created', id: resume._id });
   } catch (err) {
@@ -37,8 +46,10 @@ router.get('/resume/:id', authenticateUser, async (req, res) => {
 
 // Update a resume by ID
 router.put('/resume/:id', authenticateUser, async (req, res) => {
+  const errors = validateResume(req.body);
+  if (Object.keys(errors).length) return res.status(400).json({ message: 'Correct the highlighted resume fields.', errors });
   try {
-    const updated = await Resume.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const updated = await Resume.findByIdAndUpdate(req.params.id, resumePayload(req.body), { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ message: 'Resume not found' });
     res.status(200).json({ message: 'Resume updated', resume: updated });
   } catch (err) {

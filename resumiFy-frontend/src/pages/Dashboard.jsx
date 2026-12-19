@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion as Motion } from 'motion/react';
+import LayoutItem from '../components/animation/LayoutItem';
 import { ArrowDownUp, CircleHelp, FileText, Plus, Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import AppDialog from '../components/AppDialog';
 import Brand from '../components/Brand';
 import FormField from '../components/FormField';
+import StyledSelect from '../components/StyledSelect';
 import ProfileDropdown from '../components/ProfileDropdown';
 import ResumeCard from '../components/resume-builder/ResumeCard';
 import { createResume, deleteResume, getResumesByEmail, updateResume } from '../api/api';
@@ -91,7 +94,7 @@ export default function Dashboard({ user }) {
   const renaming = action?.type === 'rename';
 
   return (
-    <div className="dashboard">
+    <LayoutItem className="dashboard">
       <aside className="app-sidebar">
         <Brand />
         <nav aria-label="Workspace">
@@ -110,7 +113,7 @@ export default function Dashboard({ user }) {
           <Link className="icon-button mobile-help" to="/contact-us" aria-label="Help & feedback"><CircleHelp /></Link>
           <ProfileDropdown compact className="mobile-profile" />
         </header>
-        <div className="workspace-content">
+        <LayoutGroup><Motion.div layout="position" className="workspace-content">
           <div className="workspace-title">
             <div><h1>My resumes</h1>{status === 'ready' && <p aria-live="polite">{query ? visibleResumes.length + ' of ' + count : count}</p>}</div>
             <button type="button" className="button solid" onClick={handleCreate} disabled={creating}><Plus /> {creating ? 'Creating…' : 'New resume'}</button>
@@ -131,28 +134,28 @@ export default function Dashboard({ user }) {
                 <label className="search">
                   <Search /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search resumes" aria-label="Search resumes" />
                 </label>
-                <label className="sort-control">
+                <div className="sort-control">
                   <ArrowDownUp />
-                  <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Sort resumes">
-                    <option value="recent">Last edited</option><option value="name">Name A–Z</option>
-                  </select>
-                </label>
+                  <StyledSelect label="Sort resumes" value={sort} onChange={setSort} options={[{ value: 'recent', label: 'Last edited' }, { value: 'name', label: 'Name A–Z' }]} />
+                </div>
               </div>
               {query && !visibleResumes.length && <p className="dashboard-message" role="status">No resumes match your search.</p>}
-              <div className="resume-grid">
+              <Motion.div layout className="resume-grid">
+                <AnimatePresence mode="popLayout">
                 {visibleResumes.map((resume, index) => <ResumeCard key={resume._id} resume={resume} index={index} onAction={handleAction} />)}
                 {!query && (
-                  <button className="new-card" type="button" onClick={handleCreate} disabled={creating}>
+                  <LayoutItem as="button" key="new-resume" className="new-card" type="button" onClick={handleCreate} disabled={creating}>
                     <span className="new-icon"><Plus /></span><strong>Create a resume</strong><small>Start with a blank document</small>
-                  </button>
+                  </LayoutItem>
                 )}
-              </div>
+                </AnimatePresence>
+              </Motion.div>
             </>
           )}
-        </div>
+        </Motion.div></LayoutGroup>
       </main>
 
-      {action && (
+      <AnimatePresence>{action && (
         <AppDialog title={renaming ? 'Rename resume' : 'Delete resume?'} onClose={() => setAction(null)} busy={submitting}>
           <form className="dialog-form" onSubmit={handleActionSubmit}>
             {renaming ? (
@@ -169,7 +172,7 @@ export default function Dashboard({ user }) {
             </div>
           </form>
         </AppDialog>
-      )}
-    </div>
+      )}</AnimatePresence>
+    </LayoutItem>
   );
 }

@@ -28,7 +28,7 @@ export function normalizeResume(data = {}) {
     educationList: entries(data.educationList),
     internships: entries(data.internships),
     projects: entries(data.projects),
-    skills: list(data.skills).map(asText).filter(Boolean),
+    skillGroups: entries(data.skillGroups).map((group) => ({ name: asText(group.name), skills: Array.isArray(group.skills) ? group.skills.map(asText) : [] })),
     achievements: list(data.achievements).map(asText).filter(Boolean),
   };
 }
@@ -42,7 +42,7 @@ export function resumeContent(resume) {
     educationList: resume.educationList.filter(hasEntry),
     internships: resume.internships.filter(hasEntry),
     projects: resume.projects.filter(hasEntry),
-    skills: resume.skills.filter((value) => asText(value).trim()),
+    skillGroups: resume.skillGroups.map((group) => ({ name: group.name.trim(), skills: group.skills.map((skill) => skill.trim()).filter(Boolean) })).filter((group) => group.name || group.skills.length),
     achievements: resume.achievements.filter((value) => asText(value).trim()),
   };
 }
@@ -79,5 +79,8 @@ export const sampleResume = normalizeResume({
     techStack: 'Community event discovery',
     description: '- Designed a mobile experience for finding neighborhood events and prototyped the sign-up flow.',
   }],
-  skills: ['Figma', 'Prototyping', 'User research', 'Accessibility', 'Design systems'],
+  skillGroups: [
+    { name: 'Design', skills: ['Figma', 'Prototyping', 'Design systems'] },
+    { name: 'Research', skills: ['User research', 'Accessibility'] },
+  ],
 });

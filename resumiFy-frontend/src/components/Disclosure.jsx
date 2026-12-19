@@ -1,28 +1,47 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion as Motion } from 'motion/react';
+import PresencePanel from './animation/PresencePanel';
 
-export default function Disclosure({ className, label, trigger, children }) {
+export default function Disclosure({ className, label, trigger, children, inline = false }) {
   const disclosure = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(false);
   function close(restoreFocus = false) {
     const element = disclosure.current;
     if (restoreFocus) element.querySelector('summary').focus();
-    element.open = false;
+    setOpen(false);
   }
 
+  useEffect(() => {
+    if (!open || inline) return;
+    function dismiss(event) { if (!disclosure.current.contains(event.target)) setOpen(false); }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [open, inline]);
+
   return (
-    <details
+    <Motion.details
+      layout={inline ? 'position' : false}
       className={className}
       ref={disclosure}
+      open={visible}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
+        if (!inline && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && disclosure.current.open) {
+        if (event.key === 'Escape' && open) {
           close(true);
         }
       }}
     >
-      <summary aria-label={label}>{trigger}</summary>
-      <div className="disclosure-panel">{children(close)}</div>
-    </details>
+      <summary aria-label={label} aria-expanded={open} onClick={(event) => {
+        event.preventDefault();
+        if (open) close();
+        else { setVisible(true); setOpen(true); }
+      }}>{trigger}</summary>
+      <AnimatePresence initial={false} onExitComplete={() => { if (!open) setVisible(false); }}>
+        {open && <PresencePanel key="panel" collapse={inline} className={inline ? 'faq-answer' : 'disclosure-panel'}>{typeof children === 'function' ? children(close) : children}</PresencePanel>}
+      </AnimatePresence>
+    </Motion.details>
   );
 }

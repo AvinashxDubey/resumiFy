@@ -83,7 +83,7 @@ export default function Navbar({ user }) {
                   <Link className="nav-page-link" to="/#how">How it works</Link>
                   <Link className="nav-page-link" to="/#faqs">FAQs</Link>
                 </div>
-                <ProductsMenu key={compact + '-' + menuOpen} builderPath={user ? '/dashboard' : '/demo'} />
+                <ProductsMenu compact={compact} key={compact + '-' + menuOpen} builderPath={user ? '/dashboard' : '/demo'} />
               </div>
               <div className="nav-actions">
                 {user ? (

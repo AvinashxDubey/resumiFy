@@ -14,7 +14,10 @@ const resumeSchema = new mongoose.Schema({
   educationList: [Object],
   internships: [Object],
   projects: [Object],
-  skills: [String],
+  skillGroups: {
+    type: [new mongoose.Schema({ name: String, skills: [String] }, { _id: false })],
+    default: [],
+  },
   achievements: [String],
   email: {  // Email of the user who created this resume
     type: String,

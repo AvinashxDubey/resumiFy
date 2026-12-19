@@ -1,5 +1,7 @@
 import { ArrowRight, Check, Download, Eye, FileText, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { LayoutGroup } from 'motion/react';
+import Disclosure from '../components/Disclosure';
 import ResumeExamples from '../components/ResumeExamples';
 import ResumePreview from '../components/resume-builder/ResumePreview';
 import { sampleResume } from '../components/resume-builder/resumeData';
@@ -109,12 +111,13 @@ export default function Home({ user }) {
           <p>What to expect when you build, save, and send your resume.</p>
         </div>
         <div className="faq-list" data-scroll-reveal>
+          <LayoutGroup>
           {questions.map(({ question, answer }) => (
-            <details className="faq-item" key={question}>
-              <summary>{question}<Plus aria-hidden="true" /></summary>
+            <Disclosure inline className="faq-item" key={question} label={question} trigger={<>{question}<Plus aria-hidden="true" /></>}>
               <p>{answer}</p>
-            </details>
+            </Disclosure>
           ))}
+          </LayoutGroup>
         </div>
       </section>
 

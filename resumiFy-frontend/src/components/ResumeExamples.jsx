@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion as Motion } from 'motion/react';
+import LayoutItem from './animation/LayoutItem';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import ResumePreview from './resume-builder/ResumePreview';
 import { resumeExamples } from './resume-builder/resumeExamples';
@@ -8,6 +10,7 @@ import { resumeLayouts } from './resume-builder/resumeLayouts';
 export default function ResumeExamples() {
   const [index, setIndex] = useState(0);
   const pointer = useRef(null);
+  const groupId = useId();
   const example = resumeExamples[index];
   const count = resumeExamples.length;
 
@@ -29,26 +32,26 @@ export default function ResumeExamples() {
           <h2 id="examples-title">Find your starting point.</h2>
           <p>Compare three layouts using editable examples, then open one to make it your own.</p>
         </div>
-        <div className="example-arrows" role="group" aria-label="Browse resume examples" onKeyDown={handleKeys}>
-          <button className="icon-button" type="button" aria-label="Previous example" onClick={() => move(-1)}><ArrowLeft /></button>
-          <button className="icon-button" type="button" aria-label="Next example" onClick={() => move(1)}><ArrowRight /></button>
-        </div>
       </header>
 
       <div className="example-frame" data-scroll-reveal>
+        <LayoutGroup id={groupId}>
         <div className="example-options" role="group" aria-label="Choose a resume example" onKeyDown={handleKeys}>
           {resumeExamples.map((item, itemIndex) => (
             <button
               type="button"
+              className="motion-tab"
               key={item.id}
               aria-pressed={itemIndex === index}
               onClick={() => setIndex(itemIndex)}
             >
+              {itemIndex === index && <Motion.span layoutId="active-example" className="example-indicator" aria-hidden="true" />}
               {item.label}
             </button>
           ))}
         </div>
-        <div className="example-slide" key={example.id} role="group" aria-roledescription="slide" aria-label={(index + 1) + ' of ' + count + ': ' + example.label}>
+        <Motion.div layout><AnimatePresence initial={false} mode="wait">
+        <LayoutItem className="example-slide" key={example.id} role="group" aria-roledescription="slide" aria-label={(index + 1) + ' of ' + count + ': ' + example.label}>
           <div className="example-copy">
             <p className="example-layout-name">{resumeLayouts[example.resume.layout].name} layout</p>
             <h3>{example.title}</h3>
@@ -75,7 +78,9 @@ export default function ResumeExamples() {
           >
             <div className="example-paper"><ResumePreview resume={example.resume} decorative /></div>
           </div>
-        </div>
+        </LayoutItem>
+        </AnimatePresence></Motion.div>
+        </LayoutGroup>
       </div>
       <p className="sr-only" aria-live="polite" aria-atomic="true">Example {index + 1} of {count}: {example.label}</p>
     </section>

@@ -7,6 +7,8 @@ resumiFy is a modern, full-stack web app that helps you build clean, professiona
 
 ## Setup for local development
 
+See [the quick local development guide](docs/LOCAL_DEVELOPMENT.md) for the environment files and three startup commands.
+
 Install Node.js 22 with npm and MongoDB Community Server. The commands below use Windows PowerShell, starting from the repository root.
 
 ### Install dependencies
@@ -33,7 +35,7 @@ Generate the value for `JWT_SECRET` with this command and paste its output into 
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Create or update `resumiFy-frontend/.env`.
+Create or update `resumiFy-frontend/.env.development.local`.
 
 ```dotenv
 VITE_API_URL=http://localhost:5000/api
@@ -46,7 +48,7 @@ Open three terminals from the repository root.
 **Terminal 1 — MongoDB**
 
 ```powershell
-$mongoDataDir = Join-Path $env:LOCALAPPDATA 'resumiFy\mongodb'
+$mongoDataDir = Join-Path (Get-Location) '.local-dev\mongodb'
 New-Item -ItemType Directory -Path $mongoDataDir -Force | Out-Null
 mongod --dbpath $mongoDataDir --bind_ip 127.0.0.1 --port 27028
 ```
@@ -91,6 +93,14 @@ Set the Vercel project's **Root Directory** to `resumiFy-frontend`, use the **Vi
 The frontend's `vercel.json` rewrites requests to `index.html` so React Router can resolve direct visits and refreshes on paths such as `/login`, `/dashboard`, and `/resume-builder/:id`. Existing static files are served normally. Redeploy the frontend after changing this configuration.
 
 ## 📚 Features
+
+Form validation uses Formik and Yup for authentication and support messages, with matching server checks. New passwords require 12 characters, uppercase and lowercase letters, a number, and a symbol, with a 72-byte limit for bcrypt. Existing accounts can still sign in with their original passwords.
+
+Resume dates use a styled month-range picker while retaining the existing `duration` string field. Saving and exporting require valid contact details and completed required fields in every added entry. Empty sections can be omitted; remove unwanted blank entries. Save highlights errors and focuses the first field that needs attention. No database migration is required for these changes.
+
+Email delivery is not enabled yet; follow [the email verification setup and rollout guide](docs/EMAIL_VERIFICATION.md) to configure it.
+
+The frontend uses Motion layout transitions for moving cards, editor rows, preview sections, calendars, and disclosures. Animations respect reduced-motion preferences.
 
 - 🔐 **Authentication** – Sign up and log in securely.
 - 🎨 **Resume Builder** – Add your contact info, summary, education, projects, internships, and more.

@@ -16,7 +16,7 @@ export const resumeExamples = [
         title: 'Campus Resource Finder',
         description: 'Built a searchable directory of student services for a senior capstone. Interviewed 12 students and tested the navigation with first-year volunteers.',
       }],
-      skills: ['User research', 'Data analysis', 'Excel', 'Content design'],
+      skillGroups: [{ name: 'Research and analysis', skills: ['User research', 'Data analysis', 'Excel', 'Content design'] }],
       achievements: ['Presented the capstone at the Faculty Research Showcase.'],
     }),
   },
@@ -35,7 +35,10 @@ export const resumeExamples = [
         { title: 'Trail Notes', techStack: 'React · TypeScript', description: 'Built an offline journal for hiking routes with keyboard navigation and automatic draft saving.' },
         { title: 'Neighborhood Library', techStack: 'Node.js · PostgreSQL', description: 'Created a borrowing dashboard for a volunteer-run library and reduced the steps needed to check out a book.' },
       ],
-      skills: ['React', 'TypeScript', 'Node.js', 'Accessibility', 'SQL'],
+      skillGroups: [
+        { name: 'Frontend', skills: ['React', 'TypeScript', 'Accessibility'] },
+        { name: 'Backend', skills: ['Node.js', 'SQL'] },
+      ],
     }),
   },
   {

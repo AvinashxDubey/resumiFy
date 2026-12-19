@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { LayoutGroup, motion as Motion } from 'motion/react';
 
 export default function ResumeSidebar({ sections, selected, onSelect }) {
   const nav = useRef(null);
+  const groupId = useId();
 
   useEffect(() => {
     const list = nav.current;
@@ -13,19 +15,20 @@ export default function ResumeSidebar({ sections, selected, onSelect }) {
   return (
     <aside className="section-sidebar">
       <h2>Resume sections</h2>
-      <nav className="section-nav" ref={nav} aria-label="Resume sections">
+      <LayoutGroup id={groupId}><Motion.nav layoutScroll className="section-nav" ref={nav} aria-label="Resume sections">
         {sections.map((section) => (
           <button
             key={section.id}
             type="button"
-            className={section.id === selected ? 'section active' : 'section'}
+            className={section.id === selected ? 'section active motion-tab' : 'section motion-tab'}
             aria-current={section.id === selected ? 'step' : undefined}
             onClick={() => onSelect(section.id)}
           >
+            {section.id === selected && <Motion.span className="section-indicator" layoutId="active-section" aria-hidden="true" />}
             <section.icon /><span>{section.label}</span>
           </button>
         ))}
-      </nav>
+      </Motion.nav></LayoutGroup>
     </aside>
   );
 }

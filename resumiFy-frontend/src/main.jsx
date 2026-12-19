@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Provider } from 'react-redux'
 import App from './App.jsx'
+import MotionProvider from './components/animation/MotionProvider.jsx'
 import { store } from './state/store.js'
 import '@fontsource-variable/instrument-sans'
 import '@fontsource/baskervville/400.css'
@@ -16,7 +17,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <MotionProvider><App /></MotionProvider>
       </BrowserRouter>
     </Provider>
   </React.StrictMode>

@@ -1,19 +1,21 @@
+import { motion as Motion } from 'motion/react';
 import { buildResumeDocument } from './resumeDocument';
 import { letterWidth } from './resumeLayouts';
 
-function DocumentBlock({ block, decorative }) {
+function DocumentBlock({ block, decorative, animated }) {
+  const Entry = animated ? Motion.div : 'div';
   switch (block.type) {
     case 'entry':
       return (
-        <div className="document-item">
+        <Entry layout={animated ? 'position' : undefined} className="document-item">
           {(block.title || block.date) && (
             <div className="document-subtitle">
               <span>{block.title}</span>{block.date && <small>{block.date}</small>}
             </div>
           )}
           {block.subtitle && <p>{block.subtitle}</p>}
-          {block.blocks.map((item, index) => <DocumentBlock key={index} block={item} decorative={decorative} />)}
-        </div>
+          {block.blocks.map((item, index) => <DocumentBlock key={index} block={item} decorative={decorative} animated={animated} />)}
+        </Entry>
       );
     case 'bullets':
       return <ul>{block.items.map((item, index) => <li key={index}>{item}</li>)}</ul>;
@@ -24,7 +26,10 @@ function DocumentBlock({ block, decorative }) {
   }
 }
 
-export default function ResumePreview({ resume, decorative = false }) {
+export default function ResumePreview({ resume, decorative = false, animated = false }) {
+  const Article = animated ? Motion.article : 'article';
+  const Header = animated ? Motion.header : 'header';
+  const Section = animated ? Motion.section : 'section';
   const { name, contact, layout, layoutId, sections } = buildResumeDocument(resume);
   const width = letterWidth - 2 * layout.marginX;
   const scale = (points) => (100 * points / width) + 'cqw';
@@ -42,17 +47,17 @@ export default function ResumePreview({ resume, decorative = false }) {
   };
 
   return (
-    <article className="resume-document" data-layout={layoutId} style={style} aria-hidden={decorative || undefined}>
-      <header className="document-header">
+    <Article layout={animated ? 'position' : undefined} className="resume-document" data-layout={layoutId} style={style} aria-hidden={decorative || undefined}>
+      <Header layout={animated ? 'position' : undefined} className="document-header">
         <h2>{name}</h2>
         {contact && <p className="document-contact">{contact}</p>}
-      </header>
+      </Header>
       {sections.map(({ title, blocks }) => (
-        <section className="document-section" key={title}>
+        <Section layout={animated ? 'position' : undefined} className="document-section" key={title}>
           <h3>{title}</h3>
-          {blocks.map((block, index) => <DocumentBlock key={index} block={block} decorative={decorative} />)}
-        </section>
+          {blocks.map((block, index) => <DocumentBlock key={index} block={block} decorative={decorative} animated={animated} />)}
+        </Section>
       ))}
-    </article>
+    </Article>
   );
 }

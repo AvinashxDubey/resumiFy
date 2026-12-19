@@ -1,0 +1,30 @@
+/* Motion owns transforms on these surfaces; keep CSS entrances from competing. */
+.motion-surface.motion-surface, .example-slide.motion-surface, .calendar-card.motion-surface,
+details[open] .disclosure-panel.motion-panel, .app-dialog.motion-surface[open] {
+  animation: none;
+}
+.resume-grid, .editor-entry { position: relative; }
+.editor, .preview-stage, .section-nav { scrollbar-gutter: stable; }
+.editor-content-motion { position: relative; }
+.section, .example-options > button { position: relative; isolation: isolate; }
+.section.active.motion-tab, .example-options > button.motion-tab[aria-pressed="true"] { background: transparent; }
+.section-indicator, .example-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--rust-wash);
+  pointer-events: none;
+}
+.section-indicator { border-radius: 8px; }
+.example-indicator { border-radius: 7px; }
+.faq-answer.motion-panel { position: static; }
+.products-panel.motion-panel { animation: none; }
+.faq-item[open] > summary[aria-expanded="false"] svg { transform: rotate(0deg); }
+@media (prefers-reduced-motion: reduce) {
+  .motion-surface, .motion-panel { scroll-behavior: auto; }
+}
+@media print {
+  .builder.motion-surface { transform: none !important; opacity: 1 !important; }
+  .resume-document, .resume-document * { transform: none !important; opacity: 1 !important; }
+}

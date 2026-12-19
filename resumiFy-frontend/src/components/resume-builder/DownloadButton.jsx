@@ -3,17 +3,18 @@ import { ChevronDown, Download, FileText, LoaderCircle } from 'lucide-react';
 import Disclosure from '../Disclosure';
 import { downloadResume } from './downloadResume';
 
-export default function DownloadButton({ resume, onError }) {
+export default function DownloadButton({ resume, onError, validate }) {
   const [preparing, setPreparing] = useState(null);
 
   async function download(format) {
     if (preparing) return;
+    if (validate && !validate()) return;
     setPreparing(format);
     onError('');
     try {
       await downloadResume(resume, format);
-    } catch {
-      onError('We couldn’t prepare the download. Please try again.');
+    } catch (error) {
+      onError(error.code === 'RESUME_VALIDATION' ? error.message : 'We couldn’t prepare the download. Please try again.');
     } finally {
       setPreparing(null);
     }

@@ -66,10 +66,10 @@ export const sections = [
     ],
   },
   {
-    id: 'skills',
+    id: 'skillGroups',
     label: 'Skills',
     title: 'Skills',
-    description: 'List the tools and skills relevant to the role.',
+    description: 'Create groups such as Backend, Frontend, or Soft skills, then add their relevant skills.',
     icon: Sparkles,
     singular: 'skill',
   },
