@@ -7,7 +7,8 @@ function validateAuth(body, signup = false) {
   if (!plainObject(body)) return { form: 'Send a JSON object with your account details.' };
   if (!validEmail(body.email)) errors.email = 'Enter a valid email address.';
   if (typeof body.password !== 'string' || !body.password.length) errors.password = 'Enter your password.';
-  else if (signup && (Array.from(body.password).length < 12 || Buffer.byteLength(body.password, 'utf8') > 72 || !/[a-z]/.test(body.password) || !/[A-Z]/.test(body.password) || !/\d/.test(body.password) || !/[^a-zA-Z0-9\s]/.test(body.password))) errors.password = 'Use 12+ characters, uppercase and lowercase letters, a number and a symbol (maximum 72 bytes).';
+  else if (signup && Buffer.byteLength(body.password, 'utf8') > 72) errors.password = 'Password is too long. Please use a shorter password.';
+  else if (signup && (Array.from(body.password).length < 12 || !/[a-z]/.test(body.password) || !/[A-Z]/.test(body.password) || !/\d/.test(body.password) || !/[^a-zA-Z0-9\s]/.test(body.password))) errors.password = 'Use 12+ characters, uppercase and lowercase letters, a number and a symbol.';
   else if (!signup && body.password.length > 1024) errors.password = 'Password is too long.';
   if (signup && (typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.trim().length > 100)) errors.name = 'Enter a name between 2 and 100 characters.';
   return errors;

@@ -5,12 +5,13 @@ export const passwordRules = [
   { label: 'At least 12 characters', test: (value) => Array.from(value).length >= 12 },
   { label: 'Uppercase and lowercase letters', test: (value) => /[A-Z]/.test(value) && /[a-z]/.test(value) },
   { label: 'A number and a symbol', test: (value) => /\d/.test(value) && /[^a-zA-Z0-9\s]/.test(value) },
-  { label: 'No more than 72 bytes', test: (value) => new TextEncoder().encode(value).length <= 72 },
 ];
 
 export const emailSchema = Yup.string().trim().max(254, 'Use 254 characters or fewer.').email('Enter a valid email address.').matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address.').required('Enter your email address.');
 export const nameSchema = Yup.string().trim().min(2, 'Enter at least 2 characters.').max(100, 'Use 100 characters or fewer.').required('Enter your name.');
-export const strongPasswordSchema = Yup.string().required('Enter a password.').test('strength', 'Use 12+ characters, uppercase and lowercase letters, a number and a symbol (maximum 72 bytes).', (value) => !value || passwordRules.every((rule) => rule.test(value)));
+export const strongPasswordSchema = Yup.string().required('Enter a password.')
+  .test('length', 'Password is too long. Please use a shorter password.', (value) => !value || new TextEncoder().encode(value).length <= 72)
+  .test('strength', 'Use 12+ characters, uppercase and lowercase letters, a number and a symbol.', (value) => !value || passwordRules.every((rule) => rule.test(value)));
 export const loginSchema = Yup.object({
   email: emailSchema,
   password: Yup.string().required('Enter your password.').max(1024, 'Password is too long.'),
